@@ -7,7 +7,15 @@ import (
 )
 
 
-func createRacerData(username string, wpm int, keyboard string, replay RaceReplay) {
+// global lobby "database" for now
+var globalLobbyMap = make(map[int][]Lobby)
+
+func createRacerData(
+	username string, 
+	wpm int, 
+	keyboard string, 
+	replay RaceReplay
+) {
 	now := currentTimeUTC()
 	racerData := RacerData{
 		Username: username,
@@ -19,23 +27,54 @@ func createRacerData(username string, wpm int, keyboard string, replay RaceRepla
 	fmt.Println("RacerData created")
 
 	// save this somewhere
+	return racerData
 }
 
-func createLobby(lobbyName string, lobbyLifetimeDays int) {
-	fmt.Println("Lobby created")
+func createLobby(
+	lobbyName string, 
+	lobbyLifetimeDays int,
+	racerData RacerData
+) {
 	// create a shareable link hmmm
 	// init an empty scoreboard
 	// this would have to create a new lobby in database, for now lets do it in objects
 	lobby := Lobby{
 		ID: generateRandomUUID()
+		Name: lobbyName
+		DataOfRacers: []RacerData{racerData}
+		LobbyLifetimeDays: int
+		LobbyCreatedDate: currentTimeUTC()
 	}
+	
+	fmt.Println("Lobby created")
 
+	return lobby
 }
 
-func writeToScoreboard(racerData Racerdata, lobbyID int) {
+func writeToScoreboard(
+	racerData Racerdata, 
+	lobbyID int
+) {
+	// write to the lobby
+	globalLobbyMap[lobbyID] = racerData
 	fmt.Println("Wrote RacerData %v", racerData)
+}
+
+func addRacerToScoreboard(
+	racerData Racerdata,
+	lobbyID int
+) {
+	globalLobbyMap[lobbyID] = append(globalLobbyMap[lobbyID], racerData)
+}
+
+func displayScoreboard(
+	lobbyID int,
+
+) {
 
 }
+
+func 
 
 func helloWorld(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintln(w, "Hello world~!")
